@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>小小西游</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Songti SC","STSong",serif;background:#efe6d0;color:#2b2620;max-width:520px;margin:0 auto;min-height:100dvh;
+background-image:radial-gradient(ellipse at 20% 0%,rgba(120,110,90,.18),transparent 60%),radial-gradient(ellipse at 90% 100%,rgba(90,100,110,.15),transparent 55%)}
+header{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:2px solid #8a7a5c;background:rgba(255,250,238,.7);position:sticky;top:0;z-index:5}
+h1{font-size:22px;letter-spacing:4px}
+.seal{background:#b03a2e;color:#fff;border-radius:4px;padding:2px 6px;font-size:13px;letter-spacing:2px}
+.res{margin-left:auto;font-size:13px;display:flex;gap:8px}
+.res b{color:#8a5a00}
+main{padding:12px 12px 84px}
+.card{background:rgba(255,251,240,.88);border:1px solid #b8a888;border-radius:10px;padding:12px;margin-bottom:12px;box-shadow:0 2px 8px rgba(80,70,50,.12)}
+button{font-family:inherit;background:#3d362c;color:#f5ecd8;border:none;border-radius:8px;padding:10px 14px;font-size:15px;cursor:pointer}
+button.red{background:#b03a2e}button.gold{background:#9a7418}button:disabled{opacity:.45}
+button.small{padding:6px 10px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hero{border:2px solid #b8a888;border-radius:8px;overflow:hidden;background:#fff8ea;text-align:center;cursor:pointer;position:relative}
+.hero img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#ddd2ba}
+.hero .nm{font-size:12px;padding:3px 0;font-weight:bold}
+.hero .sub{font-size:10px;color:#77694f;padding-bottom:4px}
+.hero.q金{border-color:#c99612;box-shadow:0 0 6px rgba(201,150,18,.5)}
+.hero.q紫{border-color:#7d5ba6}.hero.q蓝{border-color:#4a7ca5}
+.hero.empty{opacity:.5;display:flex;align-items:center;justify-content:center;min-height:110px;font-size:24px;color:#998}
+.hero.locked img{filter:grayscale(1) brightness(.6)}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:flex;background:#2f2a22;z-index:6}
+nav button{flex:1;background:none;border-radius:0;padding:10px 0 12px;font-size:13px;color:#cbbfa3}
+nav button.on{color:#fff;background:#b03a2e}
+nav .ic{display:block;font-size:19px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input{font-family:inherit;font-size:16px;padding:10px;border:1px solid #b8a888;border-radius:8px;width:100%;background:#fffdf4}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 4px;border-bottom:1px dashed #c9bb98;text-align:left}
+tr.me{background:rgba(176,58,46,.12);font-weight:bold}
+.modal{position:fixed;inset:0;background:rgba(30,26,20,.72);z-index:20;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal .box{background:#f7efdb;border-radius:12px;padding:16px;width:min(480px,100%);max-height:92dvh;overflow:auto}
+#battleBox{width:min(500px,100%);background:linear-gradient(#e9dfc6,#d9cba6)}
+.arena{position:relative;height:468px;margin-top:6px}
+.fighter{position:absolute;width:22%;text-align:center;transition:transform.28s ease}
+.fighter img{width:100%;height:clamp(56px,17vw,80px);object-fit:cover;object-position:top;display:block;border-radius:6px;border:2px solid #8a7a5c;background:#ddd}
+.fighter .fn{font-size:11px;font-weight:bold;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:6px;background:#0003;border-radius:3px;overflow:hidden;margin-top:2px}
+.bar i{display:block;height:100%;background:#5a8a4a;transition:width.3s}
+.bar.mana i{background:#c99612}
+.fighter.hit img{filter:brightness(2) sepia(1) hue-rotate(-30deg)}
+.fighter.dead{opacity:.25;filter:grayscale(1)}
+.float{position:absolute;font-weight:bold;color:#b03a2e;animation:up 1s forwards;pointer-events:none;text-shadow:0 1px #fff;z-index:3}
+.float.crit{color:#d48800;font-size:24px}.float.heal{color:#3d7a33}
+@keyframes up{to{transform:translateY(-46px);opacity:0}}
+.shake{animation:shk.3s}@keyframes shk{25%{transform:translate(4px,-2px)}50%{transform:translate(-4px,2px)}75%{transform:translate(3px,1px)}}
+.stamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:4}
+.stamp span{background:#b03a2e;color:#fff;font-size:30px;letter-spacing:6px;padding:8px 18px;border-radius:6px;transform:rotate(-6deg);opacity:.92}
+.log{font-size:12px;color:#5c5142;height:64px;overflow:auto;margin-top:8px;line-height:1.6;border-top:1px dashed #b8a888;padding-top:6px}
+.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#2f2a22;color:#f5ecd8;padding:9px 16px;border-radius:20px;z-index:50;font-size:14px}
+small{color:#77694f}
+</style></head><body>
+<header><h1>小小西游</h1><span class="seal">取经</span>
+<div class="res"><span>铜 <b id="rCoin">0</b></span><span>玉 <b id="rJade">0</b></span><span>丹 <b id="rPill">0</b></span></div></header>
+<main id="app"></main>
+<nav id="tabs"></nav>
+<div id="modal"></div>
+<script src="h-babo.js"></script>
+<script src="h-tangseng.js"></script>
+<script src="h-linggan.js"></script>
+<script src="h-baixiang.js"></script>
+<script src="h-wangmu.js"></script>
+<script src="h-luli.js"></script>
+<script src="h-benbo.js"></script>
+<script src="h-xiezijing.js"></script>
+<script src="h-nvguowang.js"></script>
+<script src="h-dapeng.js"></script>
+<script src="h-xuanyuan.js"></script>
+<script src="h-qingshi.js"></script>
+<script src="h-fulushou.js"></script>
+<script src="h-yuanshi.js"></script>
+<script src="h-shanshen.js"></script>
+<script src="h-honghaier.js"></script>
+<script src="h-zhenyuan.js"></script>
+<script src="h-sunsimiao.js"></script>
+<script src="h-jinjiao.js"></script>
+<script src="h-baihu.js"></script>
+<script src="h-tongtian.js"></script>
+<script src="h-laojun.js"></script>
+<script src="h-baiyixiu.js"></script>
+<script src="h-xiangyu.js"></script>
+<script src="h-lingxuzi.js"></script>
+<script src="h-bixia.js"></script>
+<script src="h-xiwangmu.js"></script>
+<script src="h-nanjixianweng.js"></script>
+<script src="h-donghua.js"></script>
+<script src="h-yingzhao.js"></script>
+<script src="h-puti.js"></script>
+<script src="h-guanyin.js"></script>
+<script src="h-yumian.js"></script>
+<script src="h-randeng.js"></script>
+<script src="h-huatuo.js"></script>
+<script src="h-zhuque.js"></script>
+<script src="h-shaseng.js"></script>
+<script src="h-kongque.js"></script>
+<script src="h-taiyi.js"></script>
+<script src="h-lijing.js"></script>
+<script src="h-tudigong.js"></script>
+<script src="h-longwang.js"></script>
+<script src="h-xiaozuanfeng.js"></script>
+<script src="h-niumowang.js"></script>
+<script src="h-xuanwu.js"></script>
+<script src="h-qinglong.js"></script>
+<script src="h-yinjiao.js"></script>
+<script src="h-saitaisui.js"></script>
+<script src="h-yutu.js"></script>
+<script src="h-shujing.js"></script>
+<script src="h-baigu.js"></script>
+<script src="h-tieshan.js"></script>
+<script src="h-baiyan.js"></script>
+<script src="h-wukong.js"></script>
+<script src="h-bifang.js"></script>
+<script src="h-xinxian.js"></script>
+<script src="h-dianmu.js"></script>
+<script src="h-yangli.js"></script>
+<script src="h-fuxi.js"></script>
+<script src="h-yudi.js"></script>
+<script src="h-huangmei.js"></script>
+<script src="h-zhizhu.js"></script>
+<script src="h-jiuling.js"></script>
+<script src="h-bailong.js"></script>
+<script src="h-leigong.js"></script>
+<script src="h-bajie.js"></script>
+<script src="h-liuer.js"></script>
+<script src="h-change.js"></script>
+<script src="h-nezha.js"></script>
+<script src="h-erlang.js"></script>
+<script src="h-qilin.js"></script>
+<script src="h-heixiong.js"></script>
+<script src="h-rulai.js"></script>
+<script src="h-huli.js"></script>
+<script src="h-shennong.js"></script>
+<script src="h-kongzi.js"></script>
+<script src="data.js"></script>
+<script>
+"use strict";
+// ===== 日志标配 =====
+const LOG=[];function logOp(s){LOG.push(new Date().toISOString()+" "+s);if(LOG.length>50)LOG.shift();}
+window.addEventListener("error",e=>{logOp("ERR "+e.message);});
+const $=s=>document.querySelector(s);
+function toast(s){const t=document.createElement("div");t.className="toast";t.textContent=s;document.body.appendChild(t);setTimeout(()=>t.remove(),2400);logOp(s);}
+// ===== 身份与存档 =====
+let clientId=localStorage.getItem("xxxy_client");
+if(!clientId){clientId="c"+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("xxxy_client",clientId);}
+function defaultState(nick){return{nickname:nick,coin:6000,jade:1500,pill:60,stage:1,tower:1,wins:0,pity:0,
+heroes:{bajie:{lv:1,star:0,frag:0,spells:["s0",null]},shaseng:{lv:1,star:0,frag:0,spells:["s1",null]},
+xiaozuanfeng:{lv:1,star:0,frag:0,spells:["s2",null]},bailong:{lv:1,star:0,frag:0,spells:["s3",null]},
+tudigong:{lv:1,star:0,frag:0,spells:["s4",null]},yutu:{lv:1,star:0,frag:0,spells:["s5",null]}},
+team:["bajie","shaseng","xiaozuanfeng","bailong","tudigong","yutu",null,null],
+equips:[{id:"e00",lv:0,hero:null},{id:"e10",lv:0,hero:null},{id:"e20",lv:0,hero:null}],
+lastIdle:Date.now(),day:"",bossLeft:3,pvpLeft:10,bossDamage:0};}
+let S=null,lobby={players:[],battles:[]},tab="home",selPos=-1,guideStep=0;
+function today(){return new Date().toLocaleDateString("sv");}
+function dailyReset(){if(S.day!==today()){S.day=today();S.bossLeft=3;S.pvpLeft=10;}}
+async function api(path,body){try{const r=await fetch("api/"+path,{method:body?"POST":"GET",headers:{"content-type":"application/json"},body:body?JSON.stringify(body):undefined});return await r.json();}catch(e){logOp("API fail "+path);return null;}}
+let syncTimer=null;
+function save(){localStorage.setItem("xxxy_state",JSON.stringify(S));renderRes();
+clearTimeout(syncTimer);syncTimer=setTimeout(()=>api("sync",{clientId,state:S,power:teamPower(),defense:S.team}),700);}
+function renderRes(){if(!S)return;$("#rCoin").textContent=S.coin;$("#rJade").textContent=S.jade;$("#rPill").textContent=S.pill;}
+// ===== 数值 =====
+function heroStat(id){const h=HERO_MAP[id],o=S.heroes[id]||{lv:1,star:0};
+const lm=1+(o.lv-1)*0.10,sm=1+o.star*0.20;
+let atk=h.atk*lm*sm,hp=h.hp*lm*sm,def=h.def*(1+(o.lv-1)*0.07)*sm;
+S.equips.filter(e=>e.hero===id).forEach(e=>{const t=EQUIPS.find(x=>x.id===e.id),m=1+e.lv*0.18;atk+=t.atk*m;hp+=t.hp*m;def+=t.def*m;});
+return{...h,lv:o.lv,star:o.star,hp:Math.round(hp),atk:Math.round(atk),def:Math.round(def),spells:o.spells||[h.spell,null]};}
+function teamBonus(team){const ids=team.filter(Boolean);let atk=0,hp=0;
+const fc={};ids.forEach(id=>fc[HERO_MAP[id].faction]=(fc[HERO_MAP[id].faction]||0)+1);
+const mx=Math.max(0,...Object.values(fc));if(mx>=6){atk+=15;hp+=15;}else if(mx>=4){atk+=8;hp+=8;}
+FATES.forEach(f=>{if(ids.includes(f.a)&&ids.includes(f.b)){atk+=f.atk;hp+=f.hp;}});
+ids.forEach(id=>{const o=S.heroes[id];if(o&&o.spells&&o.spells.includes(HERO_MAP[id].spell)){atk+=3;}});
+return{atk:Math.min(45,atk),hp:Math.min(45,hp)};}
+function teamPower(){const b=teamBonus(S.team);return S.team.filter(Boolean).reduce((s,id)=>{const h=heroStat(id);return s+Math.round((h.hp/8+h.atk*2+h.def)*(1+b.atk/200));},0);}
+// ===== 战斗引擎（确定性种子）=====
+function rng(seed){let x=seed>>>0||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296;};}
+function buildSide(team,scale,isEnemy){const b=isEnemy?{atk:0,hp:0}:teamBonus(team);
+return team.map((id,i)=>{if(!id)return null;const h=isEnemy?{...HERO_MAP[id],lv:1,star:0,spells:[HERO_MAP[id].spell,null]}:heroStat(id);
+const hp=Math.round(h.hp*scale*(1+b.hp/100)),atk=Math.round(h.atk*scale*(1+b.atk/100));
+return{uid:(isEnemy?"e":"p")+i,id,name:h.name,img:h.img,pos:i,front:i<4,hp,maxhp:hp,atk,def:Math.round(h.def*scale),spd:h.spd,mana:30,role:h.role,passive:h.passive,quality:h.quality,spells:h.spells,shield:0,alive:true};}).filter(Boolean);}
+function simulate(pTeam,eTeam,scale,seed){const R=rng(seed);
+const P=buildSide(pTeam,1,false),E=buildSide(eTeam,scale,true);
+const events=[];let round=0;
+const alive=a=>a.filter(x=>x.alive);
+while(alive(P).length&&alive(E).length&&round<30){round++;
+const order=[...alive(P),...alive(E)].sort((a,b)=>b.spd-a.spd||R()-0.5);
+for(const u of order){if(!u.alive)continue;
+const foes=alive(u.uid[0]==="p"?E:P),allies=alive(u.uid[0]==="p"?P:E);
+if(!foes.length)break;
+const spellId=u.spells.find(s=>s)&&u.mana>=100?u.spells.find(s=>s):null;
+if(spellId){u.mana=0;const sp=SPELL_MAP[spellId];
+if(sp.type==="治疗"){const t=allies.sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0];const heal=Math.round(u.atk*1.6);t.hp=Math.min(t.maxhp,t.hp+heal);events.push({t:"spell",u:u.uid,target:t.uid,spell:sp.name,heal});}
+else if(sp.type==="护盾"){allies.forEach(a=>a.shield+=Math.round(u.atk*0.8));events.push({t:"spell",u:u.uid,target:u.uid,spell:sp.name,heal:0});}
+else{const targets=sp.type==="群体"?foes.slice(0,3):[pickTarget(u,foes,R)];
+targets.forEach(t=>hit(u,t,sp.power/100,R,events,sp.name));}
+continue;}
+const t=pickTarget(u,foes,R);hit(u,t,1,R,events,null);u.mana=Math.min(100,u.mana+24);
+}}
+const pRatio=alive(P).reduce((s,x)=>s+x.hp,0)/P.reduce((s,x)=>s+x.maxhp,0);
+const eRatio=alive(E).reduce((s,x)=>s+x.hp,0)/E.reduce((s,x)=>s+x.maxhp,0);
+const win=alive(E).length===0||(alive(P).length>0&&pRatio>=eRatio);
+const bossDmg=E.reduce((s,x)=>s+(x.maxhp-Math.max(0,x.hp)),0);
+return{win,events,P,E,bossDmg,rounds:round};}
+function pickTarget(u,foes,R){if(u.role==="法")return foes[Math.floor(R()*foes.length)];
+const front=foes.filter(f=>f.front);const pool=front.length?front:foes;return pool[Math.floor(R()*pool.length)];}
+function hit(u,t,mult,R,events,spellName){
+if(t.passive==="闪避"&&R()<0.12){events.push({t:"miss",u:u.uid,target:t.uid});return;}
+const critR=0.10+(u.passive==="暴击"?0.15:0),crit=R()<critR;
+let dmg=u.atk*mult*(0.9+R()*0.2)*100/(100+t.def*1.5);
+if(crit)dmg*=u.passive==="暴击"&&u.quality==="金"?2.1:1.6;
+if(t.passive==="减伤")dmg*=0.85;
+dmg=Math.max(1,Math.round(dmg));
+let left=dmg;if(t.shield>0){const ab=Math.min(t.shield,left);t.shield-=ab;left-=ab;}
+t.hp-=left;t.mana=Math.min(100,t.mana+12);
+if(u.passive==="吸血")u.hp=Math.min(u.maxhp,u.hp+Math.round(dmg*0.3));
+if(t.passive==="反伤"&&t.alive)u.hp-=Math.round(dmg*0.15);
+if(t.hp<=0){t.alive=false;u.mana=Math.min(100,u.mana+20);}
+if(u.hp<=0)u.alive=false;
+events.push({t:spellName?"spellhit":"hit",u:u.uid,target:t.uid,dmg,crit,spell:spellName||null,
+thp:Math.max(0,t.hp),tshield:t.shield,uhp:Math.max(0,u.hp),dead:!t.alive});}
+// ===== 战斗演出 =====
+let battleSpeed=1,battleSkip=false;
+async function playBattle(result,title,onDone){
+const modal=$("#modal");
+modal.innerHTML=`<div class="modal"><div class="box" id="battleBox"><div class="row"><b>${title}</b>
+<span style="margin-left:auto"></span><button class="small" id="spdBtn">1倍速</button><button class="small" id="skipBtn">跳过</button></div>
+<div class="arena" id="arena"></div><div class="log" id="blog"></div></div></div>`;
+const arena=$("#arena"),blog=$("#blog");battleSkip=false;
+$("#spdBtn").onclick=e=>{battleSpeed=battleSpeed>=3?1:battleSpeed+1;e.target.textContent=battleSpeed+"倍速";};
+$("#skipBtn").onclick=()=>battleSkip=true;
+const els={};
+const place=(u,enemy)=>{const d=document.createElement("div");d.className="fighter";d.id="f_"+u.uid;
+const col=u.pos%4,row=u.front?0:1;
+d.style.left=(1.5+col*25)+"%";d.style.top=(enemy?(row?2:118):(row?350:234))+"px";
+d.innerHTML=`<img src="${u.img}" alt=""><div class="fn">${u.name}</div>
+<div class="bar"><i style="width:100%"></i></div><div class="bar mana"><i style="width:30%"></i></div>`;
+arena.appendChild(d);els[u.uid]={d,u,hp:u.maxhp,mana:30};};
+result.E.forEach(u=>place(u,true));result.P.forEach(u=>place(u,false));
+const wait=ms=>new Promise(r=>setTimeout(r,battleSkip?0:ms/battleSpeed));
+const upd=(uid,hp,mana)=>{const e=els[uid];if(!e)return;if(hp!==undefined){e.hp=hp;e.d.querySelector(".bar i").style.width=Math.max(0,hp/e.u.maxhp*100)+"%";if(hp<=0)e.d.classList.add("dead");}
+if(mana!==undefined)e.d.querySelector(".mana i").style.width=mana+"%";};
+const float=(uid,txt,cls)=>{const e=els[uid];if(!e)return;const f=document.createElement("div");f.className="float "+(cls||"");f.textContent=txt;
+f.style.left=e.d.style.left;f.style.top=e.d.style.top;arena.appendChild(f);setTimeout(()=>f.remove(),1000);};
+for(const ev of result.events){
+if(battleSkip)break;
+const a=els[ev.u],t=els[ev.target];if(!a||!t)continue;
+if(ev.spell){const st=document.createElement("div");st.className="stamp";st.innerHTML=`<span>${ev.spell}</span>`;arena.appendChild(st);setTimeout(()=>st.remove(),650/battleSpeed);blog.innerHTML=`${a.u.name} 施展<br>`+blog.innerHTML;await wait(420);}
+if(ev.t==="miss"){float(ev.target,"闪避");await wait(200);continue;}
+if(ev.heal!==undefined&&ev.t==="spell"){upd(ev.target,Math.min(t.u.maxhp,t.hp+ev.heal));float(ev.target,"+"+ev.heal,"heal");await wait(320);continue;}
+// 飞扑
+const ar=a.d.getBoundingClientRect(),tr=t.d.getBoundingClientRect(),box=arena.getBoundingClientRect();
+const dx=(tr.left-ar.left)*(ev.spell?0.55:0.84),dy=(tr.top-ar.top)*(ev.spell?0.55:0.84);
+a.d.style.zIndex=5;a.d.style.transform=`translate(${dx}px,${dy}px) scale(1.12)`;
+await wait(280);
+t.d.classList.add("hit");float(ev.target,(ev.crit?"暴击 ":"")+"-"+ev.dmg,ev.crit?"crit":"");
+upd(ev.target,ev.thp);if(ev.uhp!==undefined)upd(ev.u,ev.uhp);
+if(ev.crit){arena.classList.add("shake");setTimeout(()=>arena.classList.remove("shake"),320);await wait(160);}
+blog.innerHTML=`${a.u.name} → ${t.u.name} ${ev.dmg} 伤害${ev.dead?"，"+t.u.name+" 倒下":""}<br>`+blog.innerHTML;
+a.d.style.transform="";a.d.style.zIndex=1;
+await wait(240);t.d.classList.remove("hit");
+}
+result.P.forEach(u=>{});
+const end=document.createElement("div");end.className="stamp";end.innerHTML=`<span>${result.win?"胜 利":"败 北"}</span>`;arena.appendChild(end);
+await new Promise(r=>setTimeout(r,900));
+modal.innerHTML="";onDone&&onDone(result);
+}
+// ===== 敌人生成 =====
+function enemyTeam(stage){const n=Math.min(8,4+Math.floor((stage-1)/5));
+const pool=HEROES.filter(h=>stage<8?h.quality==="蓝":stage<22?h.quality!=="金":true);
+const R=rng(stage*7919);const team=[];
+for(let i=0;i<n;i++)team.push(pool[Math.floor(R()*pool.length)].id);
+if(stage%10===0)team[0]=CHAPTERS[Math.floor(stage/10)-1][1];
+while(team.length<8)team.push(null);
+return{team,scale:0.55+stage*0.075};}
+function reward(win,stage,first){if(!win)return{coin:80,pill:2,jade:0};
+return{coin:300+stage*40,pill:4+Math.floor(stage/3),jade:first?30:5};}
+function grant(r){S.coin+=r.coin||0;S.jade+=r.jade||0;S.pill+=r.pill||0;
+toast(`获得 铜${r.coin||0} 玉${r.jade||0} 丹${r.pill||0}`);}
+// ===== 页面 =====
+const TABS=[["home","府","首页"],["team","阵","阵容"],["gacha","缘","召唤"],["friends","友","好友"],["rank","榜","排行"]];
+function renderTabs(){$("#tabs").innerHTML=TABS.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="go('${t[0]}')"><span class="ic">${t[1]}</span>${t[2]}</button>`).join("");}
+window.go=t=>{tab=t;logOp("tab "+t);render();};
+function heroCard(id,onclick,extra){const h=HERO_MAP[id],o=S.heroes[id];
+return`<div class="hero q${h.quality} ${o?"":"locked"}" ${onclick?`onclick="${onclick}"`:""}>
+<img loading="lazy" src="${h.img}" alt="${h.name}"><div class="nm">${o?h.name:"？？？"}</div>
+<div class="sub">${h.quality}·${h.faction}·${h.role}${o?" Lv"+o.lv+" ★"+o.star:""}${extra||""}</div></div>`;}
+function render(){renderTabs();renderRes();const app=$("#app");
+if(!S){app.innerHTML=`<div class="card"><h2>入大厅</h2><p style="margin:8px 0">起个昵称，直接和朋友一起玩，无需房间号。</p>
+<input id="nick" maxlength="12" placeholder="昵称（≤12字）"><br><br>
+<button class="red" style="width:100%" onclick="join()">进入大厅</button></div>`;return;}
+dailyReset();
+if(tab==="home")renderHome(app);else if(tab==="team")renderTeam(app);
+else if(tab==="gacha")renderGacha(app);else if(tab==="friends")renderFriends(app);else renderRank(app);}
+window.join=async()=>{const nick=$("#nick").value.trim()||"无名修行者";
+const local=localStorage.getItem("xxxy_state");
+S=local?JSON.parse(local):defaultState(nick);S.nickname=nick;
+const r=await api("join",{clientId,nickname:nick,state:S,power:teamPower(),defense:S.team});
+if(r&&r.ok){if(r.state&&r.existed){/* 服务端有档则以本地为准并同步 */}lobby=r.lobby||lobby;}
+save();toast("已进入共享大厅");logOp("join "+nick);
+if(!local)guide();render();};
+function guide(){const steps=["欢迎来到小小西游！这是府页，推图荡妖从这里开始。","点「阵」调整8人阵容，前排承伤后排输出。","点「缘」召唤护法，40抽保底金卡。","点「友」和大厅朋友论道切磋。","点「榜」看四榜排名，冲榜吧！"];
+const show=()=>{if(guideStep>=steps.length){$("#modal").innerHTML="";guideStep=0;return;}
+$("#modal").innerHTML=`<div class="modal"><div class="box"><p>${steps[guideStep]}</p><br>
+<button class="red" onclick="guideNext()">${guideStep===steps.length-1?"开始游戏":"下一步"}</button></div></div>`;};
+window.guideNext=()=>{guideStep++;show();};show();}
+function idleReward(){const hrs=Math.min(12,(Date.now()-S.lastIdle)/3600000);
+return{coin:Math.floor(hrs*(60+S.stage*8)),pill:Math.floor(hrs*2),jade:Math.floor(hrs*1.5)};}
+function renderHome(app){const ch=CHAPTERS[Math.min(4,Math.floor((S.stage-1)/10))];
+const idle=idleReward();const wk=weekKey();const boss=HERO_MAP[BOSS_ROT[wk%BOSS_ROT.length]];
+app.innerHTML=`
+<div class="card"><b>${S.nickname}</b> <small>战力 ${teamPower()} · 已收集 ${Object.keys(S.heroes).length}/76</small>
+<div class="grid" style="margin-top:8px">${S.team.map(id=>id?heroCard(id):`<div class="hero empty">空</div>`).join("")}</div></div>
+<div class="card"><h3>荡妖 · ${ch[0]}</h3><p>第 ${S.stage} 关 ${S.stage%10===0?"（章末Boss："+HERO_MAP[ch[1]].name+"）":""}</p><br>
+<div class="row"><button class="red" onclick="fightStage()">挑战第${S.stage}关</button>
+${S.stage>1?`<button onclick="fightStage(${S.stage-1})">扫荡第${S.stage-1}关</button>`:""}</div></div>
+<div class="card"><h3>试炼塔 · 第 ${S.tower} 层</h3><br><button class="gold" onclick="fightTower()">挑战试炼塔</button></div>
+<div class="card"><h3>周Boss · ${boss.name}</h3><p>今日剩余 ${S.bossLeft} 次 · 本周累计伤害 ${S.bossDamage||0}</p><br>
+<button class="red" onclick="fightBoss()" ${S.bossLeft<=0?"disabled":""}>挑战周Boss</button></div>
+<div class="card"><h3>离线挂机</h3><p>可收取 铜${idle.coin} 丹${idle.pill} 玉${idle.jade}（上限12小时）</p><br>
+<button onclick="claimIdle()">收取挂机收益</button></div>
+<div class="card"><button class="small" onclick="feedback()">反馈 / 日志</button></div>`;}
+function weekKey(){const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,1))/604800000);}
+window.claimIdle=()=>{grant(idleReward());S.lastIdle=Date.now();save();render();};
+window.fightStage=async(st)=>{const stage=st||S.stage,first=stage===S.stage;
+const{team,scale}=enemyTeam(stage);logOp("stage "+stage);
+const res=simulate(S.team,team,scale,Date.now()%100000);
+await playBattle(res,`荡妖 第${stage}关`,r=>{grant(reward(r.win,stage,first));
+if(r.win&&first&&S.stage<50)S.stage++;save();render();});};
+window.fightTower=async()=>{const{team}=enemyTeam(Math.min(50,S.tower));
+const res=simulate(S.team,team,0.6+S.tower*0.09,Date.now()%100000);logOp("tower "+S.tower);
+await playBattle(res,`试炼塔 第${S.tower}层`,r=>{grant(r.win?{coin:400+S.tower*50,pill:6,jade:12}:{coin:80,pill:2,jade:0});
+if(r.win)S.tower++;save();render();});};
+window.fightBoss=async()=>{if(S.bossLeft<=0)return;S.bossLeft--;
+const bossId=BOSS_ROT[weekKey()%BOSS_ROT.length];
+const team=[bossId,null,null,null,null,null,null,null];
+const res=simulate(S.team,team,1,false); // scale overridden below
+// Boss血量30~52倍：用放大scale模拟并以伤害计分
+const res2=simulate(S.team,team,6,Date.now()%100000);
+await playBattle(res2,"周Boss · "+HERO_MAP[bossId].name,async r=>{
+const dmg=r.bossDmg;S.bossDamage=(S.bossDamage||0)+dmg;
+grant({coin:200+Math.floor(dmg/50),pill:3,jade:5+Math.floor(dmg/2000)});
+await api("boss",{clientId,week:weekKey(),damage:dmg});save();render();});};
+function renderTeam(app){const b=teamBonus(S.team);
+app.innerHTML=`<div class="card"><h3>阵容（前排4 / 后排4）</h3>
+<small>种族+缘分加成 攻+${b.atk}% 血+${b.hp}%（封顶45%）· 点位置再点护法换人</small>
+<div class="grid" style="margin-top:8px">${S.team.map((id,i)=>id?heroCard(id,`pickPos(${i})`):`<div class="hero empty" onclick="pickPos(${i})">空</div>`).join("")}</div>
+<br><button onclick="autoTeam()">一键上阵</button></div>
+<div class="card"><h3>我的护法（点开养成）</h3><div class="grid">
+${Object.keys(S.heroes).map(id=>heroCard(id,selPos>=0?`swapIn('${id}')`:`heroDetail('${id}')`)).join("")}</div></div>`;}
+window.pickPos=i=>{selPos=selPos===i?-1:i;toast(selPos>=0?"已选位置，再点下方护法换人":"取消选择");render();};
+window.swapIn=id=>{const old=S.team.indexOf(id);if(old>=0)S.team[old]=S.team[selPos];S.team[selPos]=id;selPos=-1;save();render();};
+window.autoTeam=()=>{const ids=Object.keys(S.heroes).sort((a,b)=>heroStat(b).hp-heroStat(a).hp);
+const tanks=ids.filter(id=>HERO_MAP[id].role==="防"),rest=ids.filter(id=>HERO_MAP[id].role!=="防");
+S.team=[...tanks,...rest].slice(0,8);while(S.team.length<8)S.team.push(null);save();render();};
+window.heroDetail=id=>{const h=heroStat(id),o=S.heroes[id];
+const starCost=[10,20,40,70,110][o.star];
+$("#modal").innerHTML=`<div class="modal"><div class="box">
+<div class="row"><img src="${h.img}" style="width:110px;height:146px;object-fit:cover;border-radius:8px">
+<div><h3>${h.name}</h3><p>${h.quality}·${h.faction}族·${h.role}位<br>神通：${h.passive}<br>
+血${h.hp} 攻${h.atk} 防${h.def} 速${h.spd}<br>Lv${o.lv} ★${o.star} 碎片${o.frag}</p></div></div><br>
+<p>法术位：${o.spells.map((s,i)=>`<button class="small" onclick="cycleSpell('${id}',${i})">${s?SPELL_MAP[s].name:"空"}</button>`).join(" ")}</p><br>
+<div class="row"><button onclick="levelUp('${id}',1)">升级</button>
+<button onclick="levelUp('${id}',10)">升10级</button>
+<button class="gold" onclick="starUp('${id}')" ${o.star>=5?"disabled":""}>飞升（碎片${starCost||"-"}）</button>
+<button onclick="equipHero('${id}')">穿装备</button>
+<button onclick="closeModal()">关闭</button></div>
+<p><small>装备：${S.equips.filter(e=>e.hero===id).map(e=>EQUIPS.find(x=>x.id===e.id).name+"+"+e.lv).join("、")||"无"}</small></p>
+</div></div>`;};
+window.closeModal=()=>{$("#modal").innerHTML="";render();};
+window.cycleSpell=(id,i)=>{const o=S.heroes[id];const cur=SPELLS.findIndex(s=>s.id===o.spells[i]);
+o.spells[i]=SPELLS[(cur+1)%SPELLS.length].id;save();heroDetail(id);};
+window.levelUp=(id,n)=>{const o=S.heroes[id];let done=0;
+for(let i=0;i<n;i++){const c=80+35*o.lv,p=1+Math.floor(o.lv/4);
+if(S.coin<c||S.pill<p)break;S.coin-=c;S.pill-=p;o.lv++;done++;}
+toast(done?"升了"+done+"级":"铜钱或经验丹不足");save();heroDetail(id);};
+window.starUp=id=>{const o=S.heroes[id],cost=[10,20,40,70,110][o.star];
+if(o.star>=5||o.frag<cost){toast("碎片不足");return;}o.frag-=cost;o.star++;toast("飞升成功 ★"+o.star);save();heroDetail(id);};
+window.equipHero=id=>{let n=0;S.equips.forEach(e=>{if(!e.hero){e.hero=id;n++;}});
+toast(n?"已穿上"+n+"件装备":"没有空闲装备");save();heroDetail(id);};
+function renderGacha(app){
+app.innerHTML=`<div class="card"><h3>灵山召唤</h3>
+<p>金5% 紫25% 蓝70% · 40抽保底金（已垫 ${S.pity} 抽）· 十连保底紫<br><small>仙玉靠推图/试炼/挂机/论道产出，无充值</small></p><br>
+<div class="row"><button class="red" onclick="gacha(1)">单抽 100玉</button>
+<button class="gold" onclick="gacha(10)">十连 900玉</button></div>
+<div id="gachaResult" class="grid" style="margin-top:10px"></div></div>
+<div class="card"><h3>图鉴 ${Object.keys(S.heroes).length}/76</h3>
+<div class="row">${["全部","金","紫","蓝","人","魔","仙","兽"].map(f=>`<button class="small" onclick="dexFilter('${f}')">${f}</button>`).join("")}</div>
+<div class="grid" id="dex" style="margin-top:8px"></div></div>`;
+dexFilter("全部");}
+window.dexFilter=f=>{const list=HEROES.filter(h=>f==="全部"||h.quality===f||h.faction===f);
+$("#dex").innerHTML=list.map(h=>heroCard(h.id)).join("");};
+window.gacha=n=>{const cost=n===1?100:900;if(S.jade<cost){toast("仙玉不足，去推图挂机赚玉");return;}
+S.jade-=cost;const got=[];
+for(let i=0;i<n;i++){S.pity++;let q;const r=Math.random();
+if(S.pity>=40)q="金";else q=r<0.05?"金":r<0.30?"紫":"蓝";
+if(n===10&&i===9&&got.every(g=>HERO_MAP[g].quality==="蓝"))q="紫";
+const pool=HEROES.filter(h=>h.quality===q);
+const h=pool[Math.floor(Math.random()*pool.length)];got.push(h.id);
+if(q==="金")S.pity=0;
+if(S.heroes[h.id])S.heroes[h.id].frag+={金:30,紫:12,蓝:5}[q];
+else S.heroes[h.id]={lv:1,star:0,frag:0,spells:[h.spell,null]};}
+logOp("gacha "+n+" "+got.join(","));save();renderRes();
+$("#gachaResult").innerHTML=got.map(id=>heroCard(id)).join("");
+toast("召唤完成");};
+async function refreshLobby(){const r=await api("room");if(r&&r.ok)lobby=r;}
+function renderFriends(app){refreshLobby().then(()=>{if(tab==="friends")renderFriends2(app);});renderFriends2(app);}
+function renderFriends2(app){const others=(lobby.players||[]).filter(p=>p.client_id!==clientId);
+app.innerHTML=`<div class="card"><h3>共享大厅（${(lobby.players||[]).length}人）</h3>
+<p><small>所有人自动同厅，论道每日10次，今日剩 ${S.pvpLeft} 次</small></p>
+${others.length?others.map(p=>`<div class="row" style="justify-content:space-between;border-bottom:1px dashed #c9bb98;padding:8px 0">
+<span><b>${esc(p.nickname)}</b> <small>战力${p.power} 塔${p.tower}层 胜场${p.wins}</small></span>
+<button class="small red" onclick="pvp('${p.client_id}')" ${S.pvpLeft<=0?"disabled":""}>论道</button></div>`).join("")
+:"<p>大厅暂无其他玩家，把网址发给朋友，进来就一起玩。</p>"}</div>
+<div class="card"><h3>最近战报</h3>${(lobby.battles||[]).slice(0,10).map(b=>
+`<p>${esc(b.attacker_name)} ${b.win?"胜":"负"} ${esc(b.defender_name)} <small>${new Date(b.created_at).toLocaleString()}</small></p>`).join("")||"<p>暂无战报</p>"}</div>
+<div class="card"><h3>账号</h3><div class="row">
+<button class="small" onclick="rename()">改昵称</button>
+<button class="small" onclick="exportSave()">导出存档</button>
+<button class="small" onclick="importSave()">导入存档</button></div></div>`;}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+window.pvp=async pid=>{const p=(lobby.players||[]).find(x=>x.client_id===pid);if(!p||S.pvpLeft<=0)return;
+S.pvpLeft--;let defTeam;try{defTeam=JSON.parse(p.defense_json||"[]");}catch(e){defTeam=[];}
+while(defTeam.length<8)defTeam.push(null);
+const seed=Date.now()%100000;
+const res=simulate(S.team,defTeam.slice(0,8),1,seed);logOp("pvp "+p.nickname);
+await playBattle(res,"论道 · "+p.nickname,async r=>{
+grant(r.win?{coin:400,jade:15,pill:6}:{coin:100,jade:0,pill:2});
+if(r.win)S.wins++;
+await api("battle",{clientId,defenderId:pid,win:r.win,replay:{seed,attacker:S.team,defender:defTeam}});
+save();refreshLobby().then(render);});};
+window.rename=()=>{const n=prompt("新昵称（≤12字）",S.nickname);if(n){S.nickname=n.slice(0,12);save();render();}};
+window.exportSave=()=>{prompt("复制存档文本保存",JSON.stringify(S));};
+window.importSave=()=>{const t=prompt("粘贴存档文本");if(!t)return;
+try{const s=JSON.parse(t);if(s.heroes&&s.team){S=s;save();render();toast("导入成功");}}catch(e){toast("存档格式不对");}};
+function renderRank(app){refreshLobby().then(()=>{if(tab==="rank")renderRank2(app);});renderRank2(app);}
+function renderRank2(app){const ps=lobby.players||[];
+const board=(title,key)=>`<div class="card"><h3>${title}</h3><table>
+${[...ps].sort((a,b)=>(b[key]||0)-(a[key]||0)).slice(0,50).map((p,i)=>
+`<tr class="${p.client_id===clientId?"me":""}"><td>${i+1}</td><td>${esc(p.nickname)}</td><td>${p[key]||0}</td></tr>`).join("")||"<tr><td>暂无玩家</td></tr>"}</table></div>`;
+app.innerHTML=board("战力榜","power")+board("试炼榜（层）","tower")+board("论道胜场榜","wins")+board("周Boss伤害榜","boss_damage");}
+window.feedback=()=>{const t=prompt("反馈内容（会附最近50步操作日志）");if(!t)return;
+api("feedback",{clientId,nickname:S.nickname,text:t,log:LOG.slice(-50)}).then(()=>toast("反馈已提交，谢谢"));};
+// 启动
+(async()=>{const local=localStorage.getItem("xxxy_state");
+if(local){S=JSON.parse(local);const r=await api("join",{clientId,nickname:S.nickname,state:S,power:teamPower(),defense:S.team});
+if(r&&r.ok)lobby=r.lobby||lobby;}
+render();})();
+</script></body></html>
