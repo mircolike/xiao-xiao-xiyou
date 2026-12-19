@@ -148,6 +148,9 @@ function toast(s){const t=document.createElement("div");t.className="toast";t.te
 // ===== 身份与存档 =====
 let clientId=localStorage.getItem("xxxy_client");
 if(!clientId){clientId="c"+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("xxxy_client",clientId);}
+let clientToken=localStorage.getItem("xxxy_token");
+if(!clientToken){clientToken=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem("xxxy_token",clientToken);}
+let myPublicId=localStorage.getItem("xxxy_public")||"";
 function defaultState(nick){return{nickname:nick,coin:6000,jade:1500,pill:60,stage:1,tower:1,wins:0,pity:0,
 heroes:{bajie:{lv:1,star:0,frag:0,spells:["s0",null]},shaseng:{lv:1,star:0,frag:0,spells:["s1",null]},
 xiaozuanfeng:{lv:1,star:0,frag:0,spells:["s2",null]},bailong:{lv:1,star:0,frag:0,spells:["s3",null]},
@@ -158,7 +161,7 @@ lastIdle:Date.now(),day:"",bossLeft:3,pvpLeft:10,bossDamage:0};}
 let S=null,lobby={players:[],battles:[]},tab="home",selPos=-1,guideStep=0;
 function today(){return new Date().toLocaleDateString("sv");}
 function dailyReset(){if(S.day!==today()){S.day=today();S.bossLeft=3;S.pvpLeft=10;}}
-async function api(path,body){try{const r=await fetch("api/"+path,{method:body?"POST":"GET",headers:{"content-type":"application/json"},body:body?JSON.stringify(body):undefined});return await r.json();}catch(e){logOp("API fail "+path);return null;}}
+async function api(path,body){try{const r=await fetch("api/"+path,{method:body?"POST":"GET",headers:{"content-type":"application/json"},body:body?JSON.stringify({...body,token:clientToken}):undefined});return await r.json();}catch(e){logOp("API fail "+path);return null;}}
 let syncTimer=null;
 function save(){localStorage.setItem("xxxy_state",JSON.stringify(S));renderRes();
 clearTimeout(syncTimer);syncTimer=setTimeout(()=>api("sync",{clientId,state:S,power:teamPower(),defense:S.team}),700);}
@@ -298,7 +301,7 @@ else if(tab==="gacha")renderGacha(app);else if(tab==="friends")renderFriends(app
 window.join=async()=>{const nick=$("#nick").value.trim()||"无名修行者";
 const local=localStorage.getItem("xxxy_state");
 S=local?JSON.parse(local):defaultState(nick);S.nickname=nick;
-const r=await api("join",{clientId,nickname:nick,state:S,power:teamPower(),defense:S.team});
+const r=await api("join",{clientId,nickname:nick,state:S,power:teamPower(),defense:S.team});if(r&&r.publicId){myPublicId=r.publicId;localStorage.setItem("xxxy_public",myPublicId);}
 if(r&&r.ok){if(r.state&&r.existed){/* 服务端有档则以本地为准并同步 */}lobby=r.lobby||lobby;}
 save();toast("已进入共享大厅");logOp("join "+nick);
 if(!local)guide();render();};
@@ -408,12 +411,12 @@ $("#gachaResult").innerHTML=got.map(id=>heroCard(id)).join("");
 toast("召唤完成");};
 async function refreshLobby(){const r=await api("room");if(r&&r.ok)lobby=r;}
 function renderFriends(app){refreshLobby().then(()=>{if(tab==="friends")renderFriends2(app);});renderFriends2(app);}
-function renderFriends2(app){const others=(lobby.players||[]).filter(p=>p.client_id!==clientId);
+function renderFriends2(app){const others=(lobby.players||[]).filter(p=>p.id!==myPublicId);
 app.innerHTML=`<div class="card"><h3>共享大厅（${(lobby.players||[]).length}人）</h3>
 <p><small>所有人自动同厅，论道每日10次，今日剩 ${S.pvpLeft} 次</small></p>
 ${others.length?others.map(p=>`<div class="row" style="justify-content:space-between;border-bottom:1px dashed #c9bb98;padding:8px 0">
 <span><b>${esc(p.nickname)}</b> <small>战力${p.power} 塔${p.tower}层 胜场${p.wins}</small></span>
-<button class="small red" onclick="pvp('${p.client_id}')" ${S.pvpLeft<=0?"disabled":""}>论道</button></div>`).join("")
+<button class="small red" onclick="pvp('${p.id}')" ${S.pvpLeft<=0?"disabled":""}>论道</button></div>`).join("")
 :"<p>大厅暂无其他玩家，把网址发给朋友，进来就一起玩。</p>"}</div>
 <div class="card"><h3>最近战报</h3>${(lobby.battles||[]).slice(0,10).map(b=>
 `<p>${esc(b.attacker_name)} ${b.win?"胜":"负"} ${esc(b.defender_name)} <small>${new Date(b.created_at).toLocaleString()}</small></p>`).join("")||"<p>暂无战报</p>"}</div>
@@ -422,7 +425,7 @@ ${others.length?others.map(p=>`<div class="row" style="justify-content:space-bet
 <button class="small" onclick="exportSave()">导出存档</button>
 <button class="small" onclick="importSave()">导入存档</button></div></div>`;}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-window.pvp=async pid=>{const p=(lobby.players||[]).find(x=>x.client_id===pid);if(!p||S.pvpLeft<=0)return;
+window.pvp=async pid=>{const p=(lobby.players||[]).find(x=>x.id===pid);if(!p||S.pvpLeft<=0)return;
 S.pvpLeft--;let defTeam;try{defTeam=JSON.parse(p.defense_json||"[]");}catch(e){defTeam=[];}
 while(defTeam.length<8)defTeam.push(null);
 const seed=Date.now()%100000;
@@ -440,13 +443,13 @@ function renderRank(app){refreshLobby().then(()=>{if(tab==="rank")renderRank2(ap
 function renderRank2(app){const ps=lobby.players||[];
 const board=(title,key)=>`<div class="card"><h3>${title}</h3><table>
 ${[...ps].sort((a,b)=>(b[key]||0)-(a[key]||0)).slice(0,50).map((p,i)=>
-`<tr class="${p.client_id===clientId?"me":""}"><td>${i+1}</td><td>${esc(p.nickname)}</td><td>${p[key]||0}</td></tr>`).join("")||"<tr><td>暂无玩家</td></tr>"}</table></div>`;
+`<tr class="${p.id===myPublicId?"me":""}"><td>${i+1}</td><td>${esc(p.nickname)}</td><td>${p[key]||0}</td></tr>`).join("")||"<tr><td>暂无玩家</td></tr>"}</table></div>`;
 app.innerHTML=board("战力榜","power")+board("试炼榜（层）","tower")+board("论道胜场榜","wins")+board("周Boss伤害榜","boss_damage");}
 window.feedback=()=>{const t=prompt("反馈内容（会附最近50步操作日志）");if(!t)return;
 api("feedback",{clientId,nickname:S.nickname,text:t,log:LOG.slice(-50)}).then(()=>toast("反馈已提交，谢谢"));};
 // 启动
 (async()=>{const local=localStorage.getItem("xxxy_state");
 if(local){S=JSON.parse(local);const r=await api("join",{clientId,nickname:S.nickname,state:S,power:teamPower(),defense:S.team});
-if(r&&r.ok)lobby=r.lobby||lobby;}
+if(r&&r.ok){lobby=r.lobby||lobby;if(r.publicId){myPublicId=r.publicId;localStorage.setItem("xxxy_public",myPublicId);}}}
 render();})();
 </script></body></html>
