@@ -55,7 +55,14 @@ tr.me{background:rgba(176,58,46,.12);font-weight:bold}
 .log{font-size:12px;color:#5c5142;height:64px;overflow:auto;margin-top:8px;line-height:1.6;border-top:1px dashed #b8a888;padding-top:6px}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#2f2a22;color:#f5ecd8;padding:9px 16px;border-radius:20px;z-index:50;font-size:14px}
 small{color:#77694f}
+#splash{position:fixed;inset:0;z-index:100;background:#efe6d0 center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:12dvh;transition:opacity .6s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash .t{font-size:34px;letter-spacing:10px;font-weight:bold;color:#2b2620;text-shadow:0 1px 0 #f7efdb,0 0 18px rgba(247,239,219,.9)}
+#splash .s{margin-top:8px;font-size:14px;letter-spacing:3px;color:#5c5142;text-shadow:0 1px 0 #f7efdb}
 </style></head><body>
+<div id="splash"><div class="t">小小西游</div><div class="s">正在加载…</div></div>
+<script src="splash.js"></script>
+<script>if(window.SPLASH_IMG)document.getElementById('splash').style.backgroundImage='url('+window.SPLASH_IMG+')';window.addEventListener('load',()=>setTimeout(()=>{const s=document.getElementById('splash');if(s){s.classList.add('hide');setTimeout(()=>s.remove(),700)}},900));document.addEventListener('click',e=>{const s=document.getElementById('splash');if(s&&e.target.closest('#splash')){s.classList.add('hide');setTimeout(()=>s.remove(),700)}},true)</script>
 <header><h1>小小西游</h1><span class="seal">取经</span>
 <div class="res"><span>铜 <b id="rCoin">0</b></span><span>玉 <b id="rJade">0</b></span><span>丹 <b id="rPill">0</b></span></div></header>
 <main id="app"></main>
@@ -226,14 +233,14 @@ if(u.hp<=0)u.alive=false;
 events.push({t:spellName?"spellhit":"hit",u:u.uid,target:t.uid,dmg,crit,spell:spellName||null,
 thp:Math.max(0,t.hp),tshield:t.shield,uhp:Math.max(0,u.hp),dead:!t.alive});}
 // ===== 战斗演出 =====
-let battleSpeed=1,battleSkip=false;
+let battleSpeed=Math.min(3,Math.max(1,parseInt(localStorage.getItem('xxxy_speed'))||1)),battleSkip=false;
 async function playBattle(result,title,onDone){
 const modal=$("#modal");
 modal.innerHTML=`<div class="modal"><div class="box" id="battleBox"><div class="row"><b>${title}</b>
-<span style="margin-left:auto"></span><button class="small" id="spdBtn">1倍速</button><button class="small" id="skipBtn">跳过</button></div>
+<span style="margin-left:auto"></span><button class="small" id="spdBtn">${battleSpeed}倍速</button><button class="small" id="skipBtn">跳过</button></div>
 <div class="arena" id="arena"></div><div class="log" id="blog"></div></div></div>`;
 const arena=$("#arena"),blog=$("#blog");battleSkip=false;
-$("#spdBtn").onclick=e=>{battleSpeed=battleSpeed>=3?1:battleSpeed+1;e.target.textContent=battleSpeed+"倍速";};
+$("#spdBtn").onclick=e=>{battleSpeed=battleSpeed>=3?1:battleSpeed+1;localStorage.setItem('xxxy_speed',battleSpeed);e.target.textContent=battleSpeed+"倍速";};
 $("#skipBtn").onclick=()=>battleSkip=true;
 const els={};
 const place=(u,enemy)=>{const d=document.createElement("div");d.className="fighter";d.id="f_"+u.uid;
