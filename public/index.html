@@ -59,8 +59,76 @@ small{color:#77694f}
 #splash.hide{opacity:0;pointer-events:none}
 #splash .t{font-size:34px;letter-spacing:10px;font-weight:bold;color:#2b2620;text-shadow:0 1px 0 #f7efdb,0 0 18px rgba(247,239,219,.9)}
 #splash .s{margin-top:8px;font-size:14px;letter-spacing:3px;color:#5c5142;text-shadow:0 1px 0 #f7efdb}
+
+/* ===== 美术升级 2026-12-21：墨青/宣纸/鎏金 + 朱红点缀（第十八节标准） ===== */
+:root{--ink:#1d2b2a;--ink2:#2e423f;--paper:#f3ead6;--paper2:#fffaf0;--gold:#b8860b;--gold2:#d9a92c;--verm:#b03a2e;--mut:#5c4f38;--line:#a68f5f}
+body{font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC","STSong",serif;color:var(--ink);
+background:linear-gradient(180deg,#e7dcc0,#f3ead6 220px,#efe4cb)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+background:radial-gradient(ellipse 70% 34% at 50% -6%,rgba(46,66,63,.20),transparent 70%),radial-gradient(ellipse 60% 26% at 88% 104%,rgba(184,134,11,.14),transparent 70%)}
+main{position:relative;z-index:1}
+header{background:linear-gradient(180deg,rgba(29,43,42,.96),rgba(29,43,42,.90));border-bottom:1px solid rgba(217,169,44,.65);box-shadow:0 6px 18px rgba(29,43,42,.28);color:var(--paper);padding:9px 12px}
+header h1{font-size:23px;letter-spacing:6px;color:#f7efdb;text-shadow:0 0 14px rgba(217,169,44,.35)}
+.seal{background:linear-gradient(145deg,#c2453a,var(--verm));box-shadow:0 2px 8px rgba(176,58,46,.45),inset 0 0 0 1px rgba(255,255,255,.25);transform:rotate(-2deg)}
+.res{color:#e8dcc0}.res b{color:var(--gold2)}
+.card{background:linear-gradient(180deg,rgba(255,250,240,.96),rgba(247,239,219,.94));border:1px solid rgba(166,143,95,.75);border-radius:14px;box-shadow:0 8px 22px rgba(61,54,44,.14),inset 0 1px 0 #fff}
+.card h3{letter-spacing:2px;color:var(--ink2)}
+.card h3::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;background:var(--verm);transform:rotate(45deg);vertical-align:2px}
+small,.hero .sub,.log{color:var(--mut)}
+button{background:linear-gradient(180deg,#3a4a47,var(--ink));border:1px solid rgba(217,169,44,.35);border-radius:10px;letter-spacing:1px;box-shadow:0 4px 12px rgba(29,43,42,.25);transition:transform .15s,box-shadow .15s,filter .15s}
+button:active{transform:translateY(1px) scale(.985)}
+button.red{background:linear-gradient(180deg,#c2453a,#93302a);box-shadow:0 4px 14px rgba(176,58,46,.38),0 0 0 1px rgba(217,169,44,.25)}
+button.gold{background:linear-gradient(180deg,#c99a1e,#96700f);box-shadow:0 4px 14px rgba(184,134,11,.40)}
+button:not(:disabled):hover{filter:brightness(1.08)}
+.hero{border-radius:10px;border-color:rgba(166,143,95,.8);box-shadow:0 4px 12px rgba(61,54,44,.16);background:var(--paper2)}
+.hero.q金{border-color:var(--gold2);box-shadow:0 0 0 1px rgba(217,169,44,.5),0 0 16px rgba(217,169,44,.45)}
+nav{background:linear-gradient(180deg,rgba(29,43,42,.94),rgba(20,32,31,.98));border-top:1px solid rgba(217,169,44,.5);box-shadow:0 -8px 22px rgba(29,43,42,.30)}
+nav button{color:#cdbd97;box-shadow:none;border:none}
+nav button.on{color:#fff3d6;background:radial-gradient(ellipse 90% 130% at 50% 115%,rgba(176,58,46,.95),rgba(176,58,46,.55) 55%,transparent 78%);text-shadow:0 0 10px rgba(217,169,44,.7)}
+nav button.on .ic{color:var(--gold2)}
+.modal{background:radial-gradient(ellipse at 50% 38%,rgba(46,66,63,.55),rgba(16,24,23,.86) 75%)}
+.modal .box{background:linear-gradient(180deg,#fbf3df,#f1e5c9);border:1px solid rgba(184,134,11,.55);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+/* 主菜单仪式感横幅 */
+.hero-banner{position:relative;height:224px;border-radius:18px;overflow:hidden;margin-bottom:12px;border:1px solid rgba(184,134,11,.6);box-shadow:0 16px 36px rgba(29,43,42,.35)}
+.hero-banner .bg{position:absolute;inset:-6% -3%;background-size:cover;background-position:32% 42%;animation:parallax 26s ease-in-out infinite alternate}
+@keyframes parallax{from{transform:translateX(-1.2%) scale(1.02)}to{transform:translateX(1.2%) scale(1.06)}}
+.hero-banner .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,43,42,.10) 30%,rgba(29,43,42,.28) 62%,rgba(20,32,31,.88) 100%),radial-gradient(ellipse 80% 55% at 50% 108%,rgba(217,169,44,.30),transparent 70%)}
+.hero-banner canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero-banner .cap{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#f7efdb;padding:0 12px}
+.hero-banner .big{font-size:clamp(40px,12vw,54px);letter-spacing:14px;text-indent:14px;line-height:1.1;font-weight:bold;text-shadow:0 2px 0 rgba(29,43,42,.55),0 0 26px rgba(217,169,44,.45)}
+.hero-banner .sub2{margin-top:5px;font-size:13px;letter-spacing:6px;text-indent:6px;color:#ecd9a8}
+.hero-banner .rule{width:118px;height:1px;margin:8px auto 0;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
+.hero-banner .seal2{position:absolute;top:12px;right:12px;background:linear-gradient(145deg,#c2453a,var(--verm));color:#fff;font-size:13px;letter-spacing:2px;padding:5px 7px;border-radius:4px;transform:rotate(3deg);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.hero-banner .who{position:absolute;top:12px;left:12px;color:#fff8ea;font-size:13px;letter-spacing:1px;text-shadow:0 1px 6px rgba(0,0,0,.65);background:radial-gradient(ellipse at center,rgba(29,43,42,.55),transparent 75%);padding:4px 10px;border-radius:12px}
+/* 战斗氛围 */
+#battleBox{background:linear-gradient(180deg,#223633,#16211f);color:#f3ead6;border-color:rgba(217,169,44,.6)}
+#battleBox .log{color:#cdbd97;border-top-color:rgba(217,169,44,.35)}
+.arena{border-radius:14px;overflow:hidden;border:1px solid rgba(217,169,44,.45);background:#223633}
+.arena .scene{position:absolute;inset:-5% -3%;background-size:cover;background-position:50% 40%;filter:saturate(.92) brightness(.82);animation:parallax 30s ease-in-out infinite alternate}
+.arena .coldveil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,44,52,.62),rgba(24,44,52,.18) 34%,rgba(20,32,31,.10) 55%,rgba(58,38,16,.55) 100%),radial-gradient(ellipse 75% 42% at 50% 104%,rgba(217,150,44,.38),transparent 70%),radial-gradient(ellipse 60% 30% at 50% -4%,rgba(120,180,190,.28),transparent 70%)}
+.arena .fog{position:absolute;left:-30%;width:160%;height:74px;border-radius:50%;pointer-events:none;filter:blur(14px);background:radial-gradient(ellipse at center,rgba(243,234,214,.5),transparent 68%)}
+.arena .fog.f1{top:36%;animation:fogdrift 17s ease-in-out infinite alternate}
+.arena .fog.f2{top:66%;opacity:.75;animation:fogdrift 23s ease-in-out infinite alternate-reverse}
+@keyframes fogdrift{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+.arena .ring{position:absolute;left:50%;bottom:16px;width:300px;height:300px;transform:translate(-50%,58%) rotateX(64deg);border-radius:50%;pointer-events:none;opacity:.85;
+background:repeating-conic-gradient(from 0deg,rgba(217,169,44,.55) 0 2deg,transparent 2deg 14deg);-webkit-mask:radial-gradient(circle,transparent 56%,#000 57%,#000 72%,transparent 73%);mask:radial-gradient(circle,transparent 56%,#000 57%,#000 72%,transparent 73%);animation:ringspin 36s linear infinite}
+.arena .ring.r2{width:210px;height:210px;opacity:.65;animation-direction:reverse;animation-duration:26s}
+@keyframes ringspin{to{transform:translate(-50%,58%) rotateX(64deg) rotate(360deg)}}
+.arena canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.fighter{z-index:3}
+.fighter img{border-color:rgba(217,169,44,.75);box-shadow:0 8px 18px rgba(0,0,0,.45)}
+.fighter .fn{color:#fff8ea;text-shadow:0 1px 5px rgba(0,0,0,.85)}
+.bar{background:rgba(0,0,0,.5)}
+.stamp span{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 2px rgba(217,169,44,.55)}
+/* 加载页与主菜单统一 */
+#splash{background-color:#e9dec4}
+#splash::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(20,32,31,.78) 100%)}
+#splash .t,#splash .s{position:relative;z-index:1}
+#splash .t{font-size:clamp(42px,12vw,56px);letter-spacing:14px;text-indent:14px;color:#f7efdb;text-shadow:0 2px 0 rgba(29,43,42,.6),0 0 28px rgba(217,169,44,.5)}
+#splash .s{color:#ecd9a8;letter-spacing:6px;text-indent:6px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+@media (prefers-reduced-motion:reduce){.hero-banner .bg,.arena .scene,.arena .fog,.arena .ring{animation:none}}
 </style></head><body>
-<div id="splash"><div class="t">小小西游</div><div class="s">正在加载…</div></div>
+<div id="splash"><div class="t">小小西游</div><div class="s">西 天 取 经 路</div></div>
 <script src="splash.js"></script>
 <script>if(window.SPLASH_IMG)document.getElementById('splash').style.backgroundImage='url('+window.SPLASH_IMG+')';window.addEventListener('load',()=>setTimeout(()=>{const s=document.getElementById('splash');if(s){s.classList.add('hide');setTimeout(()=>s.remove(),700)}},900));document.addEventListener('click',e=>{const s=document.getElementById('splash');if(s&&e.target.closest('#splash')){s.classList.add('hide');setTimeout(()=>s.remove(),700)}},true)</script>
 <header><h1>小小西游</h1><span class="seal">取经</span>
@@ -144,6 +212,29 @@ small{color:#77694f}
 <script src="h-huli.js"></script>
 <script src="h-shennong.js"></script>
 <script src="h-kongzi.js"></script>
+
+<script>
+window.ArtFX=(()=>{const layers=new Set();let raf=0,last=0;
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function resize(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);return d;}
+function mount(canvas,count){if(!canvas||reduced)return;const ctx=canvas.getContext("2d");if(!ctx)return;
+const d=resize(canvas),W=canvas.width,H=canvas.height;
+const ps=Array.from({length:count},()=>({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*1.6+.6)*d,
+vy:-(Math.random()*.22+.06)*d,vx:(Math.random()-.5)*.12*d,ph:Math.random()*6.28,g:Math.random()<.72}));
+const L={canvas,ctx,ps,d};layers.add(L);if(!raf&&!document.hidden){last=performance.now();raf=requestAnimationFrame(tick);}}
+function tick(now){raf=0;if(document.hidden)return;const dt=Math.min(50,now-last)/16.7;last=now;
+for(const L of[...layers]){if(!L.canvas.isConnected){layers.delete(L);continue;}
+const{ctx,ps,canvas}=L;ctx.clearRect(0,0,canvas.width,canvas.height);
+for(const p of ps){p.y+=p.vy*dt;p.x+=p.vx*dt+Math.sin(now/1400+p.ph)*.08*L.d;
+if(p.y<-4){p.y=canvas.height+4;p.x=Math.random()*canvas.width;}
+if(p.x<-4)p.x=canvas.width+4;if(p.x>canvas.width+4)p.x=-4;
+const a=.28+.5*Math.abs(Math.sin(now/900+p.ph));
+ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.29);
+ctx.fillStyle=p.g?`rgba(233,197,106,${a})`:`rgba(243,234,214,${a*.85})`;ctx.fill();}}
+if(layers.size)raf=requestAnimationFrame(tick);}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&layers.size&&!raf){last=performance.now();raf=requestAnimationFrame(tick);}});
+return{mount};})();
+</script>
 <script src="data.js"></script>
 <script>
 "use strict";
@@ -238,8 +329,8 @@ async function playBattle(result,title,onDone){
 const modal=$("#modal");
 modal.innerHTML=`<div class="modal"><div class="box" id="battleBox"><div class="row"><b>${title}</b>
 <span style="margin-left:auto"></span><button class="small" id="spdBtn">${battleSpeed}倍速</button><button class="small" id="skipBtn">跳过</button></div>
-<div class="arena" id="arena"></div><div class="log" id="blog"></div></div></div>`;
-const arena=$("#arena"),blog=$("#blog");battleSkip=false;
+<div class="arena" id="arena"><div class="scene" style="background-image:url(${window.SPLASH_IMG||""})"></div><div class="coldveil"></div><div class="ring"></div><div class="ring r2"></div><div class="fog f1"></div><div class="fog f2"></div><canvas class="fx" id="battleFx"></canvas></div><div class="log" id="blog"></div></div></div>`;
+const arena=$("#arena"),blog=$("#blog");battleSkip=false;ArtFX.mount(document.getElementById("battleFx"),26);
 $("#spdBtn").onclick=e=>{battleSpeed=battleSpeed>=3?1:battleSpeed+1;localStorage.setItem('xxxy_speed',battleSpeed);e.target.textContent=battleSpeed+"倍速";};
 $("#skipBtn").onclick=()=>battleSkip=true;
 const els={};
@@ -322,6 +413,7 @@ return{coin:Math.floor(hrs*(60+S.stage*8)),pill:Math.floor(hrs*2),jade:Math.floo
 function renderHome(app){const ch=CHAPTERS[Math.min(4,Math.floor((S.stage-1)/10))];
 const idle=idleReward();const wk=weekKey();const boss=HERO_MAP[BOSS_ROT[wk%BOSS_ROT.length]];
 app.innerHTML=`
+<div class="hero-banner"><div class="bg" style="background-image:url(${window.SPLASH_IMG||""})"></div><div class="veil"></div><canvas class="fx" id="homeFx"></canvas><div class="who">${S.nickname} · 战力 ${teamPower()}</div><div class="seal2">取经</div><div class="cap"><div class="big">小小西游</div><div class="rule"></div><div class="sub2">西 天 取 经 路</div></div></div>
 <div class="card"><b>${S.nickname}</b> <small>战力 ${teamPower()} · 已收集 ${Object.keys(S.heroes).length}/76</small>
 <div class="grid" style="margin-top:8px">${S.team.map(id=>id?heroCard(id):`<div class="hero empty">空</div>`).join("")}</div></div>
 <div class="card"><h3>荡妖 · ${ch[0]}</h3><p>第 ${S.stage} 关 ${S.stage%10===0?"（章末Boss："+HERO_MAP[ch[1]].name+"）":""}</p><br>
@@ -332,7 +424,7 @@ ${S.stage>1?`<button onclick="fightStage(${S.stage-1})">扫荡第${S.stage-1}关
 <button class="red" onclick="fightBoss()" ${S.bossLeft<=0?"disabled":""}>挑战周Boss</button></div>
 <div class="card"><h3>离线挂机</h3><p>可收取 铜${idle.coin} 丹${idle.pill} 玉${idle.jade}（上限12小时）</p><br>
 <button onclick="claimIdle()">收取挂机收益</button></div>
-<div class="card"><button class="small" onclick="feedback()">反馈 / 日志</button></div>`;}
+<div class="card"><button class="small" onclick="feedback()">反馈 / 日志</button></div>`;ArtFX.mount(document.getElementById("homeFx"),34);}
 function weekKey(){const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,1))/604800000);}
 window.claimIdle=()=>{grant(idleReward());S.lastIdle=Date.now();save();render();};
 window.fightStage=async(st)=>{const stage=st||S.stage,first=stage===S.stage;
