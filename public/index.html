@@ -636,9 +636,11 @@ ${["人","魔","仙","兽"].map(f=>`<button class="chip ${rosterFilter===f?"on":
 ${list.map(id=>heroBigCard(id,selPos>=0?`swapIn('${id}')`:`heroDetail('${id}')`)).join("")||`<p><small>该分类下暂无护法</small></p>`}</div></div>`;}
 window.pickPos=i=>{selPos=selPos===i?-1:i;toast(selPos>=0?"已选位置，再点下方护法即可换人":"已取消选择");render();};
 window.swapIn=id=>{const old=S.team.indexOf(id);if(old>=0)S.team[old]=S.team[selPos];S.team[selPos]=id;selPos=-1;save();render();};
-window.autoTeam=()=>{const ids=Object.keys(S.heroes).sort((a,b)=>heroStat(b).hp-heroStat(a).hp);
-const tanks=ids.filter(id=>HERO_MAP[id].role==="防"),rest=ids.filter(id=>HERO_MAP[id].role!=="防");
-S.team=[...tanks,...rest].slice(0,8);while(S.team.length<8)S.team.push(null);save();render();};
+window.autoTeam=()=>{const ids=Object.keys(S.heroes).sort((a,b)=>heroPower(b)-heroPower(a));
+const top=ids.slice(0,8);
+const tanks=top.filter(id=>HERO_MAP[id].role==="防"),rest=top.filter(id=>HERO_MAP[id].role!=="防");
+const front=[...tanks,...rest].slice(0,4),back=[...rest,...tanks].filter(id=>!front.includes(id)).slice(0,4);
+S.team=[...front,...back];while(S.team.length<8)S.team.push(null);save();render();};
 window.heroDetail=id=>{const h=heroStat(id),o=S.heroes[id];
 const starCost=[10,20,40,70,110][o.star];
 $("#modal").innerHTML=`<div class="modal"><div class="box">
