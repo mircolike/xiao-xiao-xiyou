@@ -2,6 +2,8 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>小小西游</title>
+<link rel="preload" as="image" href="bg-home.webp">
+<link rel="prefetch" as="image" href="bg-summon.webp"><link rel="prefetch" as="image" href="bg-tower.webp"><link rel="prefetch" as="image" href="bg-arena.webp"><link rel="prefetch" as="image" href="bg-settle-win.webp"><link rel="prefetch" as="image" href="bg-settle-lose.webp">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:"Songti SC","STSong",serif;background:#efe6d0;color:#2b2620;max-width:520px;margin:0 auto;min-height:100dvh;
@@ -141,6 +143,39 @@ button.stop{background:linear-gradient(180deg,#c2453a,#93302a);box-shadow:0 4px 
 #gachaResult{max-height:48dvh;overflow:auto;padding:2px}
 .hero .new{position:absolute;top:4px;left:4px;background:var(--verm);color:#fff;font-size:10px;padding:1px 5px;border-radius:3px;letter-spacing:1px;z-index:2}
 .gacha-sum{font-size:14px;margin-top:10px;color:var(--ink2)}
+
+/* ===== 关键界面底图 2026-12-22：《雾隐山门》式底图+留白排版 ===== */
+body[data-tab="home"]::before{background-image:linear-gradient(180deg,rgba(243,234,214,.80),rgba(243,234,214,.92) 60%,rgba(239,228,203,.96)),url(bg-home.webp);background-size:cover;background-position:center top;opacity:1}
+body[data-tab="gacha"]::before{background-image:linear-gradient(180deg,rgba(243,234,214,.84),rgba(243,234,214,.94) 60%),url(bg-summon.webp);background-size:cover;background-position:center top;opacity:1}
+body[data-tab="friends"]::before{background-image:linear-gradient(180deg,rgba(243,234,214,.84),rgba(243,234,214,.94) 60%),url(bg-arena.webp);background-size:cover;background-position:center top;opacity:1}
+.hero-banner{height:300px}
+.scene-card{position:relative;overflow:hidden;color:#f7efdb;background:#1d2b2a;border-color:rgba(217,169,44,.65);padding:20px 16px}
+.scene-card::before{content:"";position:absolute;inset:0;background-image:linear-gradient(180deg,rgba(16,24,23,.52),rgba(16,24,23,.76) 55%,rgba(13,20,19,.93)),var(--bg);background-size:cover;background-position:var(--bgpos,center 30%)}
+.scene-card>*{position:relative;z-index:1}
+.scene-card h3{color:#f7efdb}
+.scene-card small{color:#e6d7b4}
+.scene-card .gacha-sum{color:#f1e5c9}
+.scene-card .row{border-bottom-color:rgba(217,169,44,.35)!important}
+.scene-head{text-align:center;margin-bottom:14px}
+.eyebrow{font-size:12px;letter-spacing:5px;text-indent:5px;color:#ecd9a8}
+.scene-title{font-size:30px;letter-spacing:8px;text-indent:8px;line-height:1.25;margin-top:6px;font-weight:bold;color:#fbf3df;text-shadow:0 2px 0 rgba(16,24,23,.55),0 0 24px rgba(217,169,44,.35)}
+.dia-rule{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto 8px}
+.dia-rule::before,.dia-rule::after{content:"";width:64px;height:1px;background:linear-gradient(90deg,transparent,rgba(217,169,44,.85))}
+.dia-rule::after{background:linear-gradient(90deg,rgba(217,169,44,.85),transparent)}
+.dia-rule i{width:7px;height:7px;background:var(--gold2);transform:rotate(45deg);display:block}
+.narr{font-size:14px;line-height:1.85;color:#f1e5c9;letter-spacing:1px}
+.modal .box.settle{position:relative;overflow:hidden;color:#f7efdb;background:#16211f;border-color:rgba(217,169,44,.65);padding:28px 20px 20px}
+.modal .box.settle::before{content:"";position:absolute;inset:0;background-image:linear-gradient(180deg,rgba(16,24,23,.50),rgba(16,24,23,.74) 52%,rgba(13,20,19,.94)),var(--bg);background-size:cover;background-position:var(--bgpos,center 30%)}
+.modal .box.settle>*{position:relative;z-index:1}
+.settle .scene-title{font-size:clamp(26px,7.5vw,34px);letter-spacing:5px;text-indent:5px}
+.settle small{color:#e6d7b4}
+.settle .sum-grid{grid-template-columns:repeat(3,1fr)}
+.settle .sum-grid div{background:rgba(16,24,23,.55);border-color:rgba(217,169,44,.45);padding:12px 4px}
+.settle .sum-grid b{color:#fbf3df;font-size:21px}
+.settle .sum-grid span{color:#ecd9a8}
+.settle .acts{display:flex;justify-content:center;align-items:baseline;gap:20px;flex-wrap:wrap;margin-top:16px}
+.settle .acts button{background:none;border:none;box-shadow:none;color:#e8dcc0;font-size:16px;letter-spacing:3px;padding:8px 2px}
+.settle .acts button.main{color:var(--gold2);font-size:20px;font-weight:bold;text-shadow:0 0 14px rgba(217,169,44,.55)}
 </style></head><body>
 <div id="splash"><div class="t">小小西游</div><div class="s">西 天 取 经 路</div></div>
 <script src="splash.js"></script>
@@ -406,7 +441,7 @@ function heroCard(id,onclick,extra){const h=HERO_MAP[id],o=S.heroes[id];
 return`<div class="hero q${h.quality} ${o?"":"locked"}" ${onclick?`onclick="${onclick}"`:""}>
 <img loading="lazy" src="${h.img}" alt="${h.name}"><div class="nm">${o?h.name:"？？？"}</div>
 <div class="sub">${h.quality}·${h.faction}·${h.role}${o?" Lv"+o.lv+" ★"+o.star:""}${extra||""}</div></div>`;}
-function render(){renderTabs();renderRes();const app=$("#app");
+function render(){document.body.dataset.tab=tab;renderTabs();renderRes();const app=$("#app");
 if(!S){app.innerHTML=`<div class="card"><h2>入大厅</h2><p style="margin:8px 0">起个昵称，直接和朋友一起玩，无需房间号。</p>
 <input id="nick" maxlength="12" placeholder="昵称（≤12字）"><br><br>
 <button class="red" style="width:100%" onclick="join()">进入大厅</button></div>`;return;}
@@ -430,7 +465,7 @@ return{coin:Math.floor(hrs*(60+S.stage*8)),pill:Math.floor(hrs*2),jade:Math.floo
 function renderHome(app){const ch=CHAPTERS[Math.min(4,Math.floor((S.stage-1)/10))];
 const idle=idleReward();const wk=weekKey();const boss=HERO_MAP[BOSS_ROT[wk%BOSS_ROT.length]];
 app.innerHTML=`
-<div class="hero-banner"><div class="bg" style="background-image:url(${window.SPLASH_IMG||""})"></div><div class="veil"></div><canvas class="fx" id="homeFx"></canvas><div class="who">${S.nickname} · 战力 ${teamPower()}</div><div class="seal2">取经</div><div class="cap"><div class="big">小小西游</div><div class="rule"></div><div class="sub2">西 天 取 经 路</div></div></div>
+<div class="hero-banner"><div class="bg" style="background-image:url(bg-home.webp);background-position:50% 36%"></div><div class="veil"></div><canvas class="fx" id="homeFx"></canvas><div class="who">${S.nickname} · 战力 ${teamPower()}</div><div class="seal2">取经</div><div class="cap"><div class="big">小小西游</div><div class="rule"></div><div class="sub2">西 天 取 经 路</div></div></div>
 <div class="card"><b>${S.nickname}</b> <small>战力 ${teamPower()} · 已收集 ${Object.keys(S.heroes).length}/76</small>
 <div class="grid" style="margin-top:8px">${S.team.map(id=>id?heroCard(id):`<div class="hero empty">空</div>`).join("")}</div></div>
 <div class="card"><h3>荡妖 · ${ch[0]}</h3><p>第 ${S.stage} 关 ${S.stage%10===0?"（章末Boss："+HERO_MAP[ch[1]].name+"）":""}${S.stageCleared?" · 已通关50关":""}</p><br>
@@ -438,10 +473,12 @@ app.innerHTML=`
 <button onclick="fightStage()">挑战第${S.stage}关</button>
 ${S.stage>1?`<button onclick="fightStage(${S.stage-1})">扫荡第${S.stage-1}关</button>`:""}</div>
 <p><small>一键闯关：自动连打，打不过才停，可随时停止</small></p></div>
-<div class="card"><h3>试炼塔 · 第 ${S.tower} 层</h3><br>
-<div class="row"><button class="gold" onclick="autoRun('tower')">🗼 一键爬塔</button>
+<div class="card scene-card" style="--bg:url(bg-tower.webp);--bgpos:center 20%">
+<div class="scene-head"><div class="eyebrow">试 炼 塔</div><div class="scene-title">登 塔</div>
+<div class="dia-rule"><i></i></div><p class="narr">月下古塔，灯火层层。<br>今登第 ${S.tower} 层，向上无止境。</p></div>
+<div class="row" style="justify-content:center"><button class="gold" onclick="autoRun('tower')">🗼 一键爬塔</button>
 <button onclick="fightTower()">挑战试炼塔</button></div>
-<p><small>一键爬塔：自动连打，打不过才停，可随时停止</small></p></div>
+<p style="text-align:center;margin-top:8px"><small>一键爬塔：自动连打，打不过才停，可随时停止</small></p></div>
 <div class="card"><h3>周Boss · ${boss.name}</h3><p>今日剩余 ${S.bossLeft} 次 · 本周累计伤害 ${S.bossDamage||0}</p><br>
 <button class="red" onclick="fightBoss()" ${S.bossLeft<=0?"disabled":""}>挑战周Boss</button></div>
 <div class="card"><h3>离线挂机</h3><p>可收取 铜${idle.coin} 丹${idle.pill} 玉${idle.jade}（上限12小时）</p><br>
@@ -494,25 +531,30 @@ await new Promise(r=>setTimeout(r,300));
 }catch(e){logOp("auto ERR "+e.message);reason=reason||"error";}
 autoRunning=false;save();
 const unit=isStage?"关":"层";
-const head=reason==="clear"?"🎉 荡妖通关！":reason==="lose"?`卡在第 ${stuckAt} ${unit}`:
- reason==="cap"?"连打 100 层，先歇口气":"已停止连打";
+const head=reason==="clear"?"荡妖通关":reason==="lose"?`卡在第 ${stuckAt} ${unit}`:
+ reason==="cap"?"连打百层":"暂 歇";
+const won=reason!=="lose"&&wins>0;
+const narr=reason==="clear"?"山门晨光破雾，五十关妖氛尽退，取经路已走完。":
+ reason==="lose"?"药庐烛火未熄，整队休整，再战不迟。":
+ reason==="cap"?"古塔灯火通明，连登百层，先歇口气。":
+ won?"山门晨光破雾，妖氛暂退。":"山路暂歇，行囊已清点，随时再启程。";
 const sub=reason==="lose"?"打不过了——升升级、换阵容、抽几个新护法再来":
- reason==="clear"?"50关全部打通，取经路走完啦":
+ reason==="clear"?"50关全部打通":
  reason==="manual"?"随时可以再点一键继续":"";
-$("#modal").innerHTML=`<div class="modal"><div class="box">
-<h3 style="text-align:center;letter-spacing:2px">${isStage?"一键闯关":"一键爬塔"} · 结算</h3>
-<p style="text-align:center;margin-top:8px"><b>${head}</b></p>
-${sub?`<p style="text-align:center"><small>${sub}</small></p>`:""}
+$("#modal").innerHTML=`<div class="modal"><div class="box settle" style="--bg:url(${won?"bg-settle-win.webp":"bg-settle-lose.webp"});--bgpos:center ${won?"26%":"72%"}">
+<div class="scene-head"><div class="eyebrow">${isStage?"一 键 闯 关":"一 键 爬 塔"} · 结 算</div>
+<div class="scene-title">${head}</div>
+<div class="dia-rule"><i></i></div><p class="narr">${narr}</p>
+${sub?`<p><small>${sub}</small></p>`:""}</div>
 <div class="sum-grid">
 <div><b>${wins}</b><span>连 续 胜 利（${unit}）</span></div>
 <div><b>${isStage?S.stage:S.tower}</b><span>当 前 进 度（${unit}）</span></div>
-<div><b>铜 ${total.coin}</b><span>铜 钱</span></div>
-<div><b>玉 ${total.jade} · 丹 ${total.pill}</b><span>仙 玉 / 经 验 丹</span></div>
+<div><b>${total.coin}</b><span>铜 钱 · 玉${total.jade} 丹${total.pill}</span></div>
 </div>
-<div class="row" style="justify-content:center">
-<button class="gold" onclick="closeModal();go('gacha')">去召唤</button>
+<div class="acts">
+<button onclick="closeModal();go('gacha')">去召唤</button>
 <button onclick="closeModal();go('team')">去养成</button>
-<button class="red" onclick="closeModal()">收下</button></div>
+<button class="main" onclick="closeModal()">收 下</button></div>
 </div></div>`;
 logOp("auto done "+kind+" wins="+wins+" "+reason);render();};
 window.fightBoss=async()=>{if(S.bossLeft<=0)return;S.bossLeft--;
@@ -584,7 +626,9 @@ const fd=S.freeDraws||0;
 const owned=Object.keys(S.heroes).sort((a,b)=>({金:0,紫:1,蓝:2}[HERO_MAP[a].quality]-{金:0,紫:1,蓝:2}[HERO_MAP[b].quality])||S.heroes[a].frag-S.heroes[b].frag);
 if(!shopSel||!S.heroes[shopSel])shopSel=owned[0]||"";
 const sh=shopSel?HERO_MAP[shopSel]:null,so=shopSel?S.heroes[shopSel]:null;
-app.innerHTML=`<div class="card"><h3>灵山召唤 · 抽个爽</h3>
+app.innerHTML=`<div class="card scene-card" style="--bg:url(bg-summon.webp);--bgpos:center 16%">
+<div class="scene-head"><div class="eyebrow">灵 山</div><div class="scene-title">召 唤</div>
+<div class="dia-rule"><i></i></div><p class="narr">云海法坛金光起，<br>有缘护法，自会踏莲而来。</p></div>
 ${fd>0?`<div class="freebanner">🎉 新号免费300连：还剩 <b>${fd}</b> 抽，用完就没了（老存档同等补发）</div>`:""}
 <p>金8% 紫32% 蓝60% · 30抽保底金（已垫 ${S.pity} 抽）· 十连保底紫<br>
 <small>灵山指引：优先结缘未拥有的护法，集齐76位指日可待<br>仙玉靠推图/试炼/挂机/论道产出，无充值；免费抽优先消耗</small></p><br>
@@ -648,8 +692,9 @@ toast(mode==="daily"?"免费十连完成":mode==="free300"?"免费300连抽完�
 async function refreshLobby(){const r=await api("room");if(r&&r.ok)lobby=r;}
 function renderFriends(app){refreshLobby().then(()=>{if(tab==="friends")renderFriends2(app);});renderFriends2(app);}
 function renderFriends2(app){const others=(lobby.players||[]).filter(p=>p.id!==myPublicId);
-app.innerHTML=`<div class="card"><h3>共享大厅（${(lobby.players||[]).length}人）</h3>
-<p><small>所有人自动同厅，论道每日10次，今日剩 ${S.pvpLeft} 次</small></p>
+app.innerHTML=`<div class="card scene-card" style="--bg:url(bg-arena.webp);--bgpos:center 68%">
+<div class="scene-head"><div class="eyebrow">共 享 大 厅 · ${(lobby.players||[]).length} 人</div><div class="scene-title">论 道</div>
+<div class="dia-rule"><i></i></div><p class="narr">云海石台，灯火为证。<br>论道每日10次，今日剩 ${S.pvpLeft} 次。</p></div>
 ${others.length?others.map(p=>`<div class="row" style="justify-content:space-between;border-bottom:1px dashed #c9bb98;padding:8px 0">
 <span><b>${esc(p.nickname)}</b> <small>战力${p.power} 塔${p.tower}层 胜场${p.wins}</small></span>
 <button class="small red" onclick="pvp('${p.id}')" ${S.pvpLeft<=0?"disabled":""}>论道</button></div>`).join("")
